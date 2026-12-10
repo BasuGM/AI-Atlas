@@ -9,6 +9,8 @@ export function generateStaticParams() {
   return experimentIds.map((experiment) => ({ experiment }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: { params: Promise<{ experiment: string }> }): Promise<Metadata> {
   const { experiment } = await params;
   const meta = experimentMeta[experiment as ExperimentId];

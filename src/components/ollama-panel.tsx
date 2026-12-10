@@ -2,13 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { askOllama } from "@/lib/ollama";
 
 const preferred = ["qwen3:0.6b", "qwen2.5:1.5b", "all-minilm"];
-
-type Tags = { ok?: boolean; models?: string[]; error?: string };
-type Generate = { ok?: boolean; response?: string; error?: string };
-type Embed = { ok?: boolean; dimensions?: number; error?: string };
-type Measure = { ok?: boolean; ttftMs?: number; error?: string };
 
 export function OllamaPanel() {
   const [models, setModels] = useState<string[]>([]);
@@ -24,12 +20,7 @@ export function OllamaPanel() {
   async function check() {
     setBusy(true);
     try {
-      const response = await fetch("/api/ollama", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "tags" }),
-      });
-      const body = (await response.json()) as Tags;
+      const body = await askOllama({ action: "tags" });
       if (!body.ok) {
         setStatus(body.error || "Not connected");
         setModels([]);
@@ -51,12 +42,7 @@ export function OllamaPanel() {
     setBusy(true);
     setReply("");
     try {
-      const response = await fetch("/api/ollama", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "generate", model, prompt }),
-      });
-      const body = (await response.json()) as Generate;
+      const body = await askOllama({ action: "generate", model, prompt });
       setReply(body.ok ? body.response || "(empty reply)" : body.error || "The model did not answer.");
     } catch {
       setReply("Not connected");
@@ -68,12 +54,7 @@ export function OllamaPanel() {
   async function embed() {
     setBusy(true);
     try {
-      const response = await fetch("/api/ollama", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "embed", model, input: embedText }),
-      });
-      const body = (await response.json()) as Embed;
+      const body = await askOllama({ action: "embed", model, input: embedText });
       setEmbedNote(
         body.ok
           ? `Local model returned a vector with ${body.dimensions} numbers. This is separate from the teaching map.`
@@ -89,12 +70,7 @@ export function OllamaPanel() {
   async function measure() {
     setBusy(true);
     try {
-      const response = await fetch("/api/ollama", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "measure", model, prompt: "Hi" }),
-      });
-      const body = (await response.json()) as Measure;
+      const body = await askOllama({ action: "measure", model, prompt: "Hi" });
       setLatency(body.ok && typeof body.ttftMs === "number" ? `First byte after ${Math.round(body.ttftMs)} ms. The request was stopped there.` : body.error || "No sample.");
     } catch {
       setLatency("Not connected");

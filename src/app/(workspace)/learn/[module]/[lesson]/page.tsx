@@ -7,6 +7,8 @@ export function generateStaticParams() {
   return lessons.map((lesson) => ({ module: lesson.moduleId, lesson: lesson.id }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: {

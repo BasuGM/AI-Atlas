@@ -340,7 +340,7 @@ export const infrastructureLessons: Lesson[] = [
     explanation: "Local inference means the forward pass happens on your machine. The lab shows a 0.6-billion-parameter FP16 estimate and a button that asks the local Ollama port if it is there. The lesson does not need that button.",
     whyItMatters: "Local runs keep the prompt on the machine and avoid a per-token bill. They also fail outright when the weights do not fit, which a cloud call would have hidden.",
     whatHappened: "The gigabyte line is the estimate. The status line stays ‘Not checked’ until you ask. If nothing is listening, the status says so. No fake tokens are printed as if a model replied.",
-    howItWorks: "weightBytes(6e8, fp16) is the estimate. The button posts to /api/ollama, which only talks to 127.0.0.1. A failure is a failed check, not a generated sentence.",
+    howItWorks: "weightBytes(6e8, fp16) is the estimate. The button asks Ollama at 127.0.0.1:11434 and nowhere else. A failure is a failed check, not a generated sentence.",
     realWorld: "Apps that offer ‘run privately’ are doing this. The useful UI shows the size and whether a runtime is installed, not a spinner that pretends.",
     developer: "Detect the runtime. List installed models. If none match, say so. Never substitute a canned completion and label it as the local model.",
     deepDive: "A 0.6B FP16 file is about 1.2 GB of weights before runtime overhead. An 8 GB machine can hold that and still struggle with a long cache plus the browser plus the system.",

@@ -10,9 +10,9 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npx next start -H 127.0.0.1 -p 3100",
+    command: "PORT=3100 npm run preview",
     url: "http://127.0.0.1:3100",
     timeout: 120000,
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
   },
 });

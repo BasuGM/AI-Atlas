@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ExperimentShell, SliderField, type Insight } from "@/components/experiments/shell";
 import { useInterval } from "@/components/experiments/use-interval";
 import { parseExperimentConfig } from "@/lib/curriculum/schema";
+import { askOllama } from "@/lib/ollama";
 import {
   applyMatrix,
   batchModel,
@@ -347,12 +348,7 @@ export function ComputeLab({ config }: { config: unknown }) {
               onClick={async () => {
                 setOllama("Checking…");
                 try {
-                  const response = await fetch("/api/ollama", {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ action: "tags" }),
-                  });
-                  const body = (await response.json()) as { ok?: boolean; models?: string[]; error?: string };
+                  const body = await askOllama({ action: "tags" });
                   setOllama(body.ok ? `Connected: ${(body.models ?? []).join(", ") || "no models"}` : body.error || "Not connected");
                 } catch {
                   setOllama("Not connected");

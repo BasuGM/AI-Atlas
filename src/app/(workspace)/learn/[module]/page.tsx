@@ -8,6 +8,8 @@ export function generateStaticParams() {
   return moduleIds.map((moduleId) => ({ module: moduleId }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: { params: Promise<{ module: string }> }): Promise<Metadata> {
   const { module } = await params;
   const found = modules.find((item) => item.id === module);
