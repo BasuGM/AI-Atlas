@@ -12,6 +12,10 @@
 - **Change a lab.** Twenty-eight interactives use the formulas in `src/lib/sim`. Sliders, seeds, and budgets update the explanation on the page.
 - **Keep your place.** Completed lessons, bookmarks, recent visits, theme, and learning mode stay in this browser. Search with Command-K or Ctrl-K.
 
+![AI Atlas home. The headline is “Understand AI. One concept at a time.” A continue button sits beside the first lesson, and a four-stage pipeline runs from tokens to the next token.](docs/images/hero.webp)
+
+**The front door.** Start the first lesson, or return to the last one you opened. The strip under the headline is a map of a reply: tokens, vectors, attention, then the next token. It is not a live model.
+
 ## Quick start
 
 Use Node.js 22 or later and npm. The textbook, playground, and simulated labs work with Ollama stopped.
@@ -32,6 +36,20 @@ OLLAMA_HOST=127.0.0.1:11434 ollama serve
 ```
 
 Useful local names, when installed, are `qwen3:0.6b`, `qwen2.5:1.5b`, and `all-minilm`. The check allows one in-flight request, aborts after 20 seconds, and does not accept a different host. On the GitHub Pages copy, the browser may block that HTTP call from an HTTPS page. The check then says it is not connected.
+
+## Screens
+
+### A lesson
+
+![Retrieval-augmented generation in Beginner mode. The path runs from a closing-time question through notes to an answer that quotes 6, with a dashed branch that invents midnight.](docs/images/lesson.webp)
+
+**A lesson draws the path.** Beginner mode on retrieval keeps one example, then shows how a question meets a note. The solid arrows quote that note. The dashed arrow is the answer that makes up a time.
+
+### A lab
+
+![Neural network playground. A small network shows two inputs, two middle neurons, and an output, with sliders and a computed answer of 0.459.](docs/images/lab.webp)
+
+**Change a lab.** Two inputs feed two middle neurons. Moving a slider runs a real forward step, and the answer beside the controls updates.
 
 ## Modules
 

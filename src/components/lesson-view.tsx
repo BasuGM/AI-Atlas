@@ -4,25 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { DeepDive } from "@/components/deep-dive";
 import { ExperimentHost } from "@/components/experiments/host";
+import { RagFlow } from "@/components/figures/rag-flow";
 import { RichText } from "@/components/prose";
 import { Button } from "@/components/ui/button";
 import { findGlossary, lessonHref, neighbors, readingMinutes } from "@/content/registry";
 import { lessonKey, type Lesson } from "@/lib/curriculum/schema";
 import { linkTerms } from "@/lib/curriculum/text";
 import { useLearning } from "@/stores/learning";
-
-const sections = [
-  ["introduction", "The example"],
-  ["explanation", "The idea"],
-  ["analogy", "Analogy"],
-  ["why", "Why it matters"],
-  ["lab", "Try it"],
-  ["happened", "What happened"],
-  ["works", "How it works"],
-  ["world", "In the world"],
-  ["check", "Check"],
-  ["takeaways", "Takeaways"],
-] as const;
 
 export function LessonView({ lesson }: { lesson: Lesson }) {
   const key = lessonKey(lesson);
@@ -60,11 +48,16 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
     [lesson],
   );
 
-  const outline = [
-    ...sections,
-    ...(mode !== "beginner" ? ([["developer", "Developer"]] as const) : []),
-    ...(mode === "deep" ? ([["deep", "Deep dive"]] as const) : []),
-  ];
+  const ragFigure = lesson.moduleId === "engineering" && lesson.id === "rag";
+  const showHowItWorks = !ragFigure || mode !== "beginner";
+  const outline: [string, string][] = [["introduction", "The example"]];
+  if (ragFigure) outline.push(["path", "The path"]);
+  else outline.push(["explanation", "The idea"], ["analogy", "Analogy"]);
+  outline.push(["why", "Why it matters"], ["lab", "Try it"], ["happened", "What happened"]);
+  if (showHowItWorks) outline.push(["works", "How it works"]);
+  outline.push(["world", "In the world"], ["check", "Check"], ["takeaways", "Takeaways"]);
+  if (mode !== "beginner") outline.push(["developer", "Developer"]);
+  if (mode === "deep") outline.push(["deep", "Deep dive"]);
 
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_224px]">
@@ -128,23 +121,37 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
           </p>
         ) : null}
 
-        <div className="mt-8 grid max-w-[760px] gap-8">
-          <Section id="introduction" title="The example">
-            <RichText parts={linked[0]} />
-          </Section>
-          <Section id="explanation" title="The idea">
-            <RichText parts={linked[1]} />
-          </Section>
-          <Section id="analogy" title="Analogy">
-            <RichText parts={linked[2]} />
-            <p className="mt-3 text-text-secondary">
-              <span className="text-text-primary">Where this picture stops. </span>
-              <RichText parts={linked[3]} />
-            </p>
-          </Section>
-          <Section id="why" title="Why it matters">
-            <RichText parts={linked[4]} />
-          </Section>
+        <div className="mt-8 grid gap-8">
+          <div className="max-w-[760px]">
+            <Section id="introduction" title="The example">
+              <RichText parts={linked[0]} />
+            </Section>
+          </div>
+          {ragFigure ? null : (
+            <div className="grid max-w-[760px] gap-8">
+              <Section id="explanation" title="The idea">
+                <RichText parts={linked[1]} />
+              </Section>
+              <Section id="analogy" title="Analogy">
+                <RichText parts={linked[2]} />
+                <p className="mt-3 text-text-secondary">
+                  <span className="text-text-primary">Where this picture stops. </span>
+                  <RichText parts={linked[3]} />
+                </p>
+              </Section>
+            </div>
+          )}
+          {ragFigure ? (
+            <section id="path" className="scroll-mt-16">
+              <h2 className="section-heading mb-3">The path</h2>
+              <RagFlow />
+            </section>
+          ) : null}
+          <div className="max-w-[760px]">
+            <Section id="why" title="Why it matters">
+              <RichText parts={linked[4]} />
+            </Section>
+          </div>
         </div>
 
         <div id="lab" className="mt-8 max-w-[1120px] scroll-mt-16">
@@ -156,9 +163,11 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
           <Section id="happened" title="What happened">
             <RichText parts={linked[5]} />
           </Section>
-          <Section id="works" title="How it works">
-            <RichText parts={linked[6]} />
-          </Section>
+          {showHowItWorks ? (
+            <Section id="works" title="How it works">
+              <RichText parts={linked[6]} />
+            </Section>
+          ) : null}
           <Section id="world" title="In the world">
             <RichText parts={linked[7]} />
           </Section>
